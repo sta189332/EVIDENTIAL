@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evidence Search | EVIDENTIA</title>
+  <link rel="stylesheet" href="/evidence.css">
+  <script src="/evidence.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap bar"><a class="brand" href="/">EVIDENTIA</a><nav aria-label="Studio"><a href="/">Literature Review Studio</a><a href="/references">Check references</a></nav><a id="signin" href="/auth/google?return_to=%2Fevidence-search" hidden>Sign in</a></div></header>
+  <main class="wrap">
+    <h1>Evidence Search</h1>
+    <p class="intro">Define one target problem. Search scholarly indexes and screen the studies against your scope.</p>
+    <section class="scope" aria-labelledby="scope-heading">
+      <h2 id="scope-heading">1. Field Scoping</h2>
+      <form id="scope">
+        <fieldset id="fields" disabled>
+          <div class="columns">
+            <label>Field<input name="field" maxlength="100" placeholder="Education" required></label>
+            <label>Sub-field<input name="subfield" maxlength="120" placeholder="Primary mathematics education" required></label>
+          </div>
+          <label>Target Problem<textarea name="problem" maxlength="480" rows="3" placeholder="How does tutoring affect mathematics achievement in primary schools?" required></textarea></label>
+          <div class="columns">
+            <label>Factor or first concept<input name="factor" maxlength="100" placeholder="Tutoring" required></label>
+            <label>Outcome or second concept<input name="outcome" maxlength="100" placeholder="Mathematics achievement" required></label>
+          </div>
+          <div class="columns">
+            <label>First publication year<input name="from" type="number" min="1900" required></label>
+            <label>Last publication year<input name="to" type="number" min="1900" required></label>
+          </div>
+          <button type="submit">Lock search scope</button>
+        </fieldset>
+      </form>
+      <div id="locked" hidden><dl id="summary"></dl><button id="edit" class="secondary" type="button">Edit scope</button></div>
+    </section>
+    <section class="retrieval" aria-labelledby="retrieval-heading">
+      <h2 id="retrieval-heading">2. Source Retrieval</h2>
+      <p>Search Crossref and OpenAlex. Studio automatically looks up missing abstracts by DOI where available.</p>
+      <button id="search" type="button" disabled>Search for studies</button>
+      <p id="status" role="status" aria-live="polite">Checking your Studio session…</p>
+      <div id="results" hidden>
+        <h3>Database queries</h3><ul id="queries"></ul>
+        <div id="groups"></div>
+      </div>
+    </section>
+    <section id="research-workflow" class="retrieval" hidden aria-labelledby="workflow-heading">
+      <h2 id="workflow-heading">3. Gap Identification</h2>
+      <p id="workflow-status" role="status" aria-live="polite"></p>
+      <div id="workflow-content"></div>
+    </section>
+  </main>
+  <footer><div class="wrap"><a class="brand" href="/">EVIDENTIA</a></div></footer>
+</body>
+</html>

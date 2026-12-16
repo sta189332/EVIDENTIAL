@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Check references | Literature Review Studio</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/references.css">
+  <script src="/references.js" defer></script>
+  <script src="/ajr.js" defer></script>
+</head>
+<body>
+  <header class="top studio-top">
+    <div class="studio-header-main">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">LR</span><span>Literature Review Studio</span></a>
+      <a class="studio-reference-link" href="/references" aria-current="page">Check references</a>
+      <a id="ajrHomeLink" class="studio-reference-link" href="/ajr" hidden>Journal review</a>
+    </div>
+    <div id="account" aria-label="Account" hidden>
+      <button id="referenceSignOut" class="text-button" type="button">Sign out</button>
+    </div>
+  </header>
+  <main class="references-page">
+    <div class="references-intro">
+      <h1>Check references</h1>
+      <p>Compare the DOI, title, lead author, venue and year against scholarly records.</p>
+    </div>
+    <section id="referenceSession" class="panel reference-session" aria-label="Sign-in status">
+      <p id="referenceSessionMessage" role="status">Checking your sign-in…</p>
+      <button id="referenceSessionRetry" class="button" type="button" hidden>Try again</button>
+    </section>
+    <section id="referenceAuth" class="panel reference-session" aria-labelledby="referenceAuthTitle" hidden>
+      <h2 id="referenceAuthTitle">Sign in to check references</h2>
+      <p class="muted">Use the same Google account as your Studio workspace.</p>
+      <p id="referenceAuthError" class="notice" role="alert" hidden></p>
+      <a id="referenceGoogleLogin" class="button google-button" href="/auth/google?return_to=%2Freferences" aria-label="Continue with Google">
+        <span>Continue with</span>
+        <span class="google-wordmark" aria-hidden="true"><img src="/google-wordmark.png" alt="" width="512" height="512"></span>
+      </a>
+    </section>
+    <div id="referenceWorkspace" class="layout" hidden>
+      <aside class="sidebar">
+        <div class="sidebar-title">Personal workspace</div>
+        <nav class="workspace-nav" aria-label="Workspace">
+          <button id="referenceNew" class="nav active" aria-current="page" type="button">New reference check</button>
+          <button id="referenceRecent" class="nav" type="button">Recent reference checks</button>
+        </nav>
+      </aside>
+      <div>
+        <p id="referenceError" class="notice" role="alert" hidden></p>
+        <p id="referenceStatus" class="muted" role="status" aria-live="polite" hidden></p>
+        <section id="referenceHistory" class="panel" aria-labelledby="referenceHistoryTitle" hidden>
+          <h2 id="referenceHistoryTitle" tabindex="-1">Recent reference checks</h2>
+          <p id="referenceEmpty" class="muted" hidden>Your saved reference checks will appear here.</p>
+          <div id="referenceHistoryList"></div>
+        </section>
+        <div id="referenceActive">
+          <div class="reference-entry-grid">
+            <section class="panel reference-form-panel" aria-labelledby="referenceFormTitle">
+              <h2 id="referenceFormTitle">Paste your references</h2>
+              <form id="referenceForm">
+                <label class="visually-hidden" for="referenceText">References in APA style</label>
+                <p id="referenceHint">Paste up to 20 APA-style references. Include each DOI and leave a blank line between references.</p>
+                <textarea id="referenceText" rows="9" maxlength="32000" placeholder="Author, A. A. (Year). Article title. Journal title. https://doi.org/…" aria-describedby="referenceHint" spellcheck="false" required></textarea>
+                <div class="reference-form-actions">
+                  <button id="referenceSubmit" class="button primary" type="submit">Check references</button>
+                  <button id="referenceSave" class="button" type="button">Save draft</button>
+                  <button id="referenceClear" class="button" type="button">Clear</button>
+                </div>
+              </form>
+            </section>
+            <aside class="reference-guide" aria-labelledby="referenceGuideTitle">
+              <h2 id="referenceGuideTitle">Reading the results</h2>
+              <dl class="reference-guide-items">
+                <div>
+                  <dt class="reference-guide-marker reference-tone-green">Verified</dt>
+                  <dd>The checked details identify the same work.</dd>
+                </div>
+                <div>
+                  <dt class="reference-guide-marker reference-tone-red">Mismatch</dt>
+                  <dd>At least one detail conflicts with the record.</dd>
+                </div>
+                <div>
+                  <dt class="reference-guide-marker reference-tone-amber">Needs review</dt>
+                  <dd>There is not enough evidence to confirm a detail.</dd>
+                </div>
+              </dl>
+              <p>Volume, issue, page range and additional authors fall outside this check.</p>
+            </aside>
+          </div>
+          <div id="referenceProgress" class="reference-progress" role="status" hidden>Checking scholarly records…</div>
+          <section id="referenceResults" aria-labelledby="referenceResultsTitle" hidden>
+            <div class="reference-results-header">
+              <div>
+                <h2 id="referenceResultsTitle" tabindex="-1">Verification results</h2>
+                <p id="referenceResultCount"></p>
+              </div>
+              <ul id="referenceSummary" class="reference-summary" aria-label="Result totals"></ul>
+            </div>
+            <ol id="referenceResultList" class="reference-results-list"></ol>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

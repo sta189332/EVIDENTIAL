@@ -1,0 +1,47 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      HOST: "0.0.0.0"
+      BASE_URL: "http://localhost:3000"
+      NODE_ENV: "development"
+      ALLOW_DEMO_WRITER: "1"
+      AJR_ENABLED: "${STUDIO_AJR_ENABLED:-1}"
+      OPENAI_MODEL: "gpt-4.1-mini"
+      LLM_PROVIDER: "${LLM_PROVIDER:-gemini}"
+      LOCAL_MODEL: "qwen3-4b"
+      LOCAL_CHAT_URL: "http://local-model:8080/v1/chat/completions"
+      OPENROUTER_MODEL: "google/gemma-4-31b-it:free"
+    env_file:
+      - ../../.env.local
+    volumes:
+      - app_data:/app/data
+  verifier:
+    profiles: ["r-verifier"]
+    build: ./r-service
+    environment:
+      PLUMBER_HOST: "0.0.0.0"
+      METADATA_VERIFIER_EMAIL: "futathesis@gmail.com"
+    expose:
+      - "8000"
+  local-model:
+    profiles: ["local"]
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: ["-hf", "Qwen/Qwen3-4B-GGUF:Q4_K_M", "--alias", "qwen3-4b", "--host", "0.0.0.0", "--port", "8080", "-c", "8192", "-n", "1800", "-t", "8"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 30m
+    environment:
+      LLAMA_CACHE: "/models"
+    expose:
+      - "8080"
+    volumes:
+      - local_models:/models
+volumes:
+  app_data:
+  local_models:

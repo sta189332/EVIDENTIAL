@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Academic journal review | Literature Review Studio</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/ajr.css">
+  <script src="/ajr.js" defer></script>
+</head>
+<body>
+  <header class="top studio-top">
+    <div class="studio-header-main">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">LR</span><span>Literature Review Studio</span></a>
+      <a class="studio-reference-link" href="/references">Check references</a>
+      <a class="studio-reference-link" href="/ajr" aria-current="page">Journal review</a>
+    </div>
+    <div id="account" aria-label="Account" hidden>
+      <button id="ajrSignOut" class="text-button" type="button">Sign out</button>
+    </div>
+  </header>
+  <main id="ajrPage" class="ajr-page">
+    <div class="ajr-intro">
+      <div>
+        <h1>Academic journal review</h1>
+        <p>Upload PDF or Word articles, or paste the full article text. Ask a question, request a summary, or compare the studies.</p>
+      </div>
+      <a class="ajr-home" href="/">Back to Studio</a>
+    </div>
+    <section id="ajrSession" class="panel ajr-session" aria-label="Sign-in status">
+      <p id="ajrSessionMessage" role="status">Checking your sign-in…</p>
+      <button id="ajrSessionRetry" class="button" type="button" hidden>Try again</button>
+    </section>
+    <section id="ajrAuth" class="panel ajr-session" aria-labelledby="ajrAuthTitle" hidden>
+      <h2 id="ajrAuthTitle">Sign in to your review workspace</h2>
+      <p class="muted">Use the same Google account as your Studio workspace.</p>
+      <p id="ajrAuthError" role="alert" class="notice" hidden></p>
+      <a id="ajrGoogleLogin" class="button google-button" href="/auth/google?return_to=%2Fajr" aria-label="Continue with Google">
+        <span>Continue with</span>
+        <span class="google-wordmark" aria-hidden="true"><img src="/google-wordmark.png" alt="" width="512" height="512"></span>
+      </a>
+    </section>
+    <div id="ajrWorkspace" class="layout" hidden>
+      <aside class="sidebar">
+        <div class="sidebar-title">Personal workspace</div>
+        <nav class="workspace-nav" aria-label="Workspace">
+          <button id="ajrNewSession" class="nav active" type="button">New journal review</button>
+          <button id="ajrMyReviews" class="nav" type="button">Recent journal reviews</button>
+        </nav>
+        <nav id="ajrWorkflow" aria-label="Review stages" hidden>
+          <ol class="ajr-steps">
+            <li><a href="#ajrBrief" data-section="ajrBrief">Brief and intake</a></li>
+            <li><a href="#ajrSources" data-section="ajrSources"><span>AJR 1</span> Sources and scope</a></li>
+            <li><a href="#ajrEvidence" data-section="ajrEvidence"><span>AJR 2</span> Evidence and outline</a></li>
+            <li><a href="#ajrDraft" data-section="ajrDraft"><span>AJR 3</span> Draft and approval</a></li>
+            <li><a href="#ajrExports" data-section="ajrExports">Exports</a></li>
+          </ol>
+        </nav>
+      </aside>
+      <div id="ajrMain" class="ajr-main">
+        <p id="ajrError" class="notice" role="alert" tabindex="-1" hidden></p>
+        <p id="ajrStatus" class="ajr-status" role="status" aria-live="polite" hidden></p>
+        <section id="ajrMode" class="panel" aria-labelledby="ajrModeTitle" hidden>
+          <h2 id="ajrModeTitle" tabindex="-1">New journal review</h2>
+          <div class="actions">
+            <button id="ajrAsk" class="button primary" type="button">Ask about articles</button>
+            <button id="ajrNewReview" class="button" type="button">Structured review</button>
+          </div>
+        </section>
+        <div id="ajrPromptView" hidden>
+          <section class="panel ajr-panel" aria-labelledby="ajrPromptTitle">
+            <h2 id="ajrPromptTitle" tabindex="-1">Ask about your articles</h2>
+            <p id="ajrPromptSourcesHint" class="ajr-note">Combine uploaded files and pasted articles in one request.</p>
+            <p id="ajrSavedPrompt" class="muted" role="status" hidden></p>
+            <form id="ajrPromptForm" class="ajr-form">
+              <fieldset id="ajrPromptFields" class="ajr-prompt-fields" aria-describedby="ajrPromptSourcesHint">
+                <div class="ajr-prompt-sources">
+                  <div class="ajr-subpanel ajr-form">
+                    <label for="ajrPromptFiles">Upload PDF or Word files</label>
+                    <input id="ajrPromptFiles" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="ajrPromptFilesHint ajrFrontPageHint" multiple>
+                    <p id="ajrPromptFilesHint" class="ajr-note">PDF or Word (.docx).</p>
+                    <p id="ajrFrontPageHint" class="ajr-note">Studio uses publication details from a PDF’s first page to find the article in scholarly registries. Upload the article itself if a course brief only cites it.</p>
+                    <ul id="ajrPromptFileList" class="ajr-prompt-file-list" aria-label="Selected files" hidden></ul>
+                  </div>
+                </div>
+                <div class="ajr-subpanel ajr-form">
+                  <div id="ajrPromptTexts" class="ajr-stack"></div>
+                  <p class="ajr-note">For page-specific answers, upload the PDF. Pasted text and Word files use passage or section locators.</p>
+                  <div><button id="ajrAddPromptText" class="button" type="button">Add another article text</button></div>
+                </div>
+                <div class="ajr-form ajr-prompt-instructions">
+                  <label for="ajrPromptQuestion">What would you like to do with these articles?</label>
+                  <textarea id="ajrPromptQuestion" rows="4" placeholder="Compare the studies’ methods and explain the main limitations." required></textarea>
+                </div>
+                <div class="ajr-prompt-footer">
+                  <p id="ajrPromptProviderNotice" class="ajr-note" role="status"></p>
+                  <button id="ajrPromptSubmit" class="button primary" type="submit" disabled>Submit prompt</button>
+                </div>
+              </fieldset>
+            </form>
+          </section>
+          <div id="ajrPromptProgress" class="processing-banner" role="status" hidden>
+            <div class="book-stack" aria-hidden="true">
+              <span class="book-stack__book book-stack__book--bottom"><span class="book-stack__cover"></span></span>
+              <span class="book-stack__book book-stack__book--middle"><span class="book-stack__cover"></span></span>
+              <span class="book-stack__book book-stack__book--top"><span class="book-stack__cover"></span></span>
+            </div>
+            <p id="ajrPromptProgressText">Preparing your request…</p>
+          </div>
+          <section id="ajrPromptResult" class="panel ajr-panel" aria-labelledby="ajrPromptResultTitle" hidden>
+            <h2 id="ajrPromptResultTitle" tabindex="-1">Response</h2>
+            <div id="ajrPromptResultContent"></div>
+          </section>
+        </div>
+        <section id="ajrHistory" class="panel ajr-panel" aria-labelledby="ajrHistoryTitle" hidden>
+          <h2 id="ajrHistoryTitle" tabindex="-1">Recent journal reviews</h2>
+          <p id="ajrEmpty" class="muted" hidden>Your saved reviews will appear here.</p>
+          <ul id="ajrReviewList" class="ajr-review-list"></ul>
+        </section>
+        <div id="ajrReview" hidden>
+          <div id="ajrReviewHeader" class="ajr-review-header" hidden>
+            <h2 id="ajrReviewTitle" tabindex="-1"></h2>
+            <p id="ajrState" class="ajr-state"></p>
+          </div>
+          <div id="ajrReviewNotice" class="ajr-warning" role="status" hidden></div>
+          <section id="ajrBrief" class="panel ajr-panel" aria-labelledby="ajrBriefTitle">
+            <h2 id="ajrBriefTitle" tabindex="-1">Review brief</h2>
+            <div id="ajrBriefBody"></div>
+          </section>
+          <section id="ajrSources" class="panel ajr-panel" aria-labelledby="ajrSourcesTitle" hidden>
+            <h2 id="ajrSourcesTitle" tabindex="-1">Sources and scope</h2>
+            <div id="ajrSourcesBody"></div>
+          </section>
+          <section id="ajrEvidence" class="panel ajr-panel" aria-labelledby="ajrEvidenceTitle" hidden>
+            <h2 id="ajrEvidenceTitle" tabindex="-1">Evidence and outline</h2>
+            <div id="ajrEvidenceBody"></div>
+          </section>
+          <section id="ajrDraft" class="panel ajr-panel" aria-labelledby="ajrDraftTitle" hidden>
+            <h2 id="ajrDraftTitle" tabindex="-1">Review and approval</h2>
+            <div id="ajrDraftBody"></div>
+          </section>
+          <section id="ajrExports" class="panel ajr-panel" aria-labelledby="ajrExportsTitle" hidden>
+            <h2 id="ajrExportsTitle" tabindex="-1">Exports</h2>
+            <div id="ajrExportsBody"></div>
+          </section>
+          <div id="ajrReviewManagement" class="ajr-actions ajr-management" hidden></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

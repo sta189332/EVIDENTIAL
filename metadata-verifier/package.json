@@ -1,0 +1,15 @@
+{
+  "name": "evidential-metadata-verifier",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node local.mjs",
+    "check": "tsc --noEmit",
+    "build": "tsc && node package-lambda.mjs",
+    "test": "node --test test/verifier.test.mjs test/studio-integration.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,11 @@
+data
+test
+node_modules
+metadata-verifier/node_modules
+metadata-verifier/dist
+metadata-verifier/docs
+metadata-verifier/test
+lit-review-saas
+*.md
+.env*
+r-service

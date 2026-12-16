@@ -1,0 +1,17 @@
+{
+  "name": "lit-review-saas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs && node --check billing.mjs && node --check paystack.mjs && node --check reference-input.mjs && node --check reference-checker.mjs && node --check ajr.mjs && node --check ajr-domain.mjs && node --check ajr-drafting.mjs && node --check ajr-prompt.mjs && node --check ajr-documents.mjs && node --check ajr-export.mjs && node --check ajr-sources.ts && node --check public/app.js && node --check public/references.js && node --check public/ajr.js",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "citeproc": "2.4.63"
+  }
+}

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Literature Review Studio</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header class="top studio-top">
+  <div class="studio-header-main">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">LR</span><span>Literature Review Studio</span></div>
+    <a class="studio-reference-link" href="/references">Check references</a>
+    <a class="studio-reference-link" href="/evidence-search">Evidence Search</a>
+    <a id="ajrHomeLink" class="studio-reference-link" href="/ajr" hidden>Journal review</a>
+  </div>
+  <div id="account" aria-label="Account"></div>
+</header>
+<main>
+  <section id="workspaceHero" class="hero"><div><span class="eyebrow">Evidence-led research workflow</span><h1>From research question to a review you can inspect.</h1><p>Discover sources, check their publication records, inspect available evidence, and approve the writing before export.</p></div><div class="hero-card"><strong>Three stages</strong><ol><li>Source records</li><li>Literature review</li><li>References and export</li></ol><small>The application pauses for your approval between stages.</small></div></section>
+  <div id="notice" class="notice" role="alert" hidden></div>
+  <section id="sessionCheck" class="panel auth" aria-label="Sign-in status">
+    <p id="sessionMessage" role="status">Checking your sign-in…</p>
+    <button id="retrySession" class="button" type="button" hidden>Try again</button>
+  </section>
+  <section id="signedOut" class="panel auth" aria-labelledby="authTitle" hidden>
+    <h2 id="authTitle" tabindex="-1">Sign in to your workspace</h2>
+    <p class="muted">Use your Google account to start a review or reopen your saved work.</p>
+    <p id="authError" class="notice" role="alert" hidden></p>
+    <form class="google-auth" action="/auth/google" method="get">
+      <details id="signupReferral" class="signup-referral">
+        <summary>Have a referral code?</summary>
+        <label>Referral code
+          <input id="googleReferral" name="ref" type="text" maxlength="16" pattern="[A-Za-z0-9]{6}|[A-Fa-f0-9]{16}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="signupReferralHint">
+        </label>
+        <p id="signupReferralHint" class="muted">Enter your six-character code before your first Google sign-in to receive a discount on your first pack.</p>
+      </details>
+      <button id="googleLogin" class="button google-button" type="submit" aria-label="Continue with Google" aria-describedby="googleUnavailable" disabled>
+        <span>Continue with</span>
+        <span class="google-wordmark" aria-hidden="true"><img src="/google-wordmark.png" alt="" width="512" height="512"></span>
+      </button>
+    </form>
+    <p id="googleUnavailable" class="muted" hidden>Google sign-in needs to be configured on this server.</p>
+  </section>
+  <div id="signedIn" hidden>
+    <div id="workspaceView" class="layout"><aside class="sidebar"><div class="sidebar-title">Personal workspace</div><nav class="workspace-nav" aria-label="Workspace"><button class="nav active" id="newTab" type="button" aria-current="page">New review</button><button class="nav" id="jobsTab" type="button">Recent reviews</button><button class="nav" id="subscriptionTab" type="button" hidden>Subscription</button></nav><div class="sidebar-note">The DOI check confirms publication details. It does not prove a paper's findings.</div></aside>
+      <div class="maincol">
+        <div id="accessBanner" class="access-banner" hidden>
+          <div><strong id="accessLabel"></strong><p id="accessDetail"></p></div>
+          <button id="accessSubscription" class="button" type="button">View subscription</button>
+        </div>
+        <div id="processingStatus" class="visually-hidden" role="status" aria-atomic="true"></div>
+        <div id="processingBanner" class="processing-banner" aria-hidden="true" hidden>
+          <div class="book-stack">
+            <span class="book-stack__book book-stack__book--bottom"><span class="book-stack__cover"></span></span>
+            <span class="book-stack__book book-stack__book--middle"><span class="book-stack__cover"></span></span>
+            <span class="book-stack__book book-stack__book--top"><span class="book-stack__cover"></span></span>
+          </div>
+          <p id="processingLabel"></p>
+        </div>
+        <section id="newView" class="panel">
+          <div class="section-heading"><h2 id="newViewTitle" tabindex="-1">Research parameters</h2><span id="newViewStage" class="badge">Step A</span></div>
+          <div id="newReviewAccess" class="history-message" hidden>
+            <p id="newReviewAccessMessage"></p>
+            <button id="newReviewSubscription" class="button primary" type="button">View subscription packs</button>
+          </div>
+          <p id="forkSummary" class="muted" hidden></p>
+          <form id="jobForm" class="grid">
+            <div id="researchSettings" class="grid wide">
+              <label class="wide">Research topic <input name="topic" required minlength="5" maxlength="500" placeholder="Example: AI literacy in higher education"></label>
+              <label>Discipline or field <input name="discipline" required placeholder="Example: Education"></label>
+              <label>Study type <select name="study_type"><option>empirical</option><option>computational</option><option selected>review-based</option><option>mixed</option><option>theoretical</option><option>policy-facing</option><option>conceptual</option><option>other</option></select></label>
+              <label>Data type, if applicable <input name="data_type" placeholder="Example: survey"></label>
+              <label>Geographic or contextual focus <input name="context" placeholder="Example: Nigeria"></label>
+              <label>Sources from year <input name="from_year" type="number" min="1800" max="2026" value="2016"></label>
+              <label>Sources through year <input name="to_year" type="number" min="1800" max="2026" value="2026"></label>
+              <label class="check wide"><input name="waive_window" type="checkbox"> Waive the source time window</label>
+              <label class="wide" id="waiverWrap" hidden>Reason for waiving the time window <input name="waiver_reason" maxlength="500"></label>
+              <label>Maximum source records <input name="n_requested" type="number" min="2" max="30" value="12" required></label>
+              <label>Journal tier <input name="target_tier" value="Q1"></label>
+              <label class="check"><input name="step_a_table" type="checkbox"> Show a Step A table</label>
+              <label class="check"><input name="expanded_metadata_audit" type="checkbox"> Show metadata audit</label>
+              <label class="check"><input name="expanded_substantive_audit" type="checkbox"> Show evidence audit</label>
+              <label class="check"><input name="start_from_json" type="checkbox"> I already have a Step A JSON list</label>
+            </div>
+            <h3 id="writingSettingsTitle" class="wide">Review settings</h3>
+            <label>Review focus <select name="review_focus"><option value="subject">Subject-focused</option><option value="authors">Author-focused</option></select></label>
+            <label>Writing language <select name="writing_language"><option value="en-GB" selected>British English</option><option value="en-US">American English</option></select></label>
+            <label>Output format <select name="output_format"><option value="docx">Microsoft Word</option><option value="latex">LaTeX</option></select></label>
+            <label>Citation style <select name="citation_style" required><option value="">Loading citation styles…</option></select></label>
+            <label>Citation edition <select name="citation_version" required><option value="">Loading editions…</option></select></label>
+            <div id="citationStylesError" class="notice wide" hidden><p>Citation styles could not load.</p><button id="retryCitationStyles" class="button" type="button">Try again</button></div>
+            <label>Minimum words per paragraph <input name="paragraph_min_words" type="number" min="20" max="500" aria-describedby="paragraphHint"></label>
+            <label>Maximum words per paragraph <input name="paragraph_max_words" type="number" min="20" max="500" aria-describedby="paragraphHint"></label>
+            <div id="paragraphHint" class="muted wide">Optional. Set both limits or write a range such as “Each paragraph should be 220 to 250 words” in Additional constraints.</div>
+            <label class="wide">Additional constraints <textarea name="additional_constraints" rows="3" maxlength="3000" placeholder="Add any limits or writing requirements"></textarea></label>
+            <label class="check"><input name="subsections" type="checkbox"> Use subsections</label>
+            <div class="form-footer wide">
+              <p id="newJobNote">Q1 status needs a separate journal-ranking source. This pilot records your preference but does not certify quartiles.</p>
+              <div class="actions"><button id="cancelFork" class="button" type="button" hidden>Cancel</button><button id="createJob" class="button primary" type="submit">Create research job</button></div>
+            </div>
+          </form>
+        </section>
+        <section id="jobsView" class="panel" aria-labelledby="historyTitle" hidden>
+          <div class="section-heading"><h2 id="historyTitle">Recent reviews</h2></div>
+          <p class="muted">Your five most recent reviews, newest first. Dates and times use your browser’s time zone.</p>
+          <ul id="jobsList" class="review-list" aria-busy="false"></ul>
+          <div id="historyEmpty" class="history-message" hidden>
+            <p>No saved reviews yet.</p>
+            <button id="historyNewReview" class="button primary" type="button">Start a review</button>
+          </div>
+          <div id="historyError" class="history-message" hidden><p role="alert">Your recent reviews could not load.</p><button id="retryHistory" class="button" type="button">Try again</button></div>
+        </section>
+        <section id="subscriptionView" class="panel billing-view" aria-labelledby="subscriptionTitle" hidden>
+          <div class="section-heading"><h2 id="subscriptionTitle" tabindex="-1">Subscription</h2></div>
+          <p id="subscriptionIntro" class="muted"></p>
+          <p id="paymentFeedback" class="notice" role="status" hidden></p>
+          <p id="checkoutAvailability" class="muted" hidden>Paystack checkout is currently unavailable.</p>
+          <p id="checkoutTestMode" class="notice" hidden>Paystack test mode. Checkout and refunds use test payments.</p>
+          <div id="renewalActions" class="refund-actions" hidden>
+            <div>
+              <strong>Monthly renewal</strong>
+              <p id="renewalStatus" class="muted" role="status"></p>
+            </div>
+            <button id="cancelRenewal" class="button" type="button">Cancel automatic renewal</button>
+          </div>
+          <div id="refundActions" class="refund-actions" hidden>
+            <p id="refundStatus" class="muted">Your current monthly pack is within its seven-day money-back period.</p>
+            <button id="requestRefund" class="button" type="button">Request a refund</button>
+          </div>
+          <p id="referralLinked" class="muted" hidden>A referral is linked to your account. Your first pack includes a referral discount.</p>
+          <div id="subscriptionPacks" class="subscription-packs"></div>
+          <section id="adminRefunds" class="admin-refunds" aria-labelledby="adminRefundTitle" hidden>
+            <h3 id="adminRefundTitle">Refund requests</h3>
+            <p id="adminRefundStatus" class="muted" role="status"></p>
+            <button id="reloadAdminRefunds" class="button" type="button" hidden>Try again</button>
+            <ul id="adminRefundList" class="review-list"></ul>
+          </section>
+        </section>
+        <section id="detailView" class="panel" hidden>
+          <div class="section-heading"><div><span class="eyebrow">Research job</span><h2 id="detailTitle" tabindex="-1"></h2></div><span id="statusBadge" class="badge"></span></div>
+          <p id="detailSummary" class="muted"></p>
+          <p id="detailReviewSettings" class="muted"></p>
+          <div id="jobError" class="notice" hidden></div>
+          <div id="detailActions" class="actions"></div>
+          <div id="sourceSection" hidden><h3>Step A · Source records</h3><p class="muted">Select records with complete publication checks. These records are already checked; you do not need to copy them back into this job.</p><p id="sourceGuidance" class="muted"></p><p id="selectionStatus" class="muted" aria-live="polite"></p><div id="sourcesList"></div><div class="actions"><button id="approveSources" class="button primary">Approve selected sources and write review</button><button id="copyStepA" class="button">Copy source list for external use</button><button id="showAudit" class="button">Show verification details</button></div><pre id="audit" hidden></pre></div>
+          <div id="reviewSection" hidden>
+            <h3>Step B · Literature review</h3>
+            <p id="demoNotice" class="notice" hidden>Local demo only. This draft tests the workflow and does not verify research findings or test the OpenAI writing service.</p>
+            <p class="muted">Drafted from available abstracts. Inspect each cited claim before approving.</p>
+            <div id="reviewBody" class="review"></div>
+            <p id="paragraphWordCounts" class="muted" hidden></p>
+            <div id="evidenceList"></div>
+            <div class="actions"><button id="approveReview" class="button primary">Approve review and build references</button><button id="regenerateReview" class="button">Generate another draft</button></div>
+          </div>
+          <div id="referencesSection" hidden><h3 id="referenceHeading">Step C · References</h3><div id="referencesBody" class="review"></div>
+            <div id="reviewDownloadActions" class="actions"><a id="downloadDocx" class="button primary">Download Word file</a><a id="downloadTex" class="button">Download LaTeX file</a></div>
+            <div id="reviewSubscribeActions" class="review-subscribe" hidden><p>Choose a subscription pack to download your literature review.</p><button id="reviewSubscribe" class="button primary" type="button">Subscribe to download</button></div>
+          </div>
+          <details id="importSection" class="import"><summary>Have an external source list?</summary><p>This replaces the current source candidates. Paste a source array or an R verifier response with a data array. Verification details alone are not a source list.</p><textarea id="importJson" rows="6" placeholder='[{"doi":"10...","author":"...","title":"...","year":2024,"journal":"...","methodology":"Other","relevance_note":"..."}]'></textarea><button id="importButton" class="button">Replace sources and verify</button></details>
+        </section>
+      </div></div>
+    <section id="referralAccount" class="panel referral-account" aria-labelledby="referralTitle" hidden>
+      <div class="referral-heading">
+        <h1 id="referralTitle" tabindex="-1">Your referrals</h1>
+        <button id="backToWorkspace" class="text-button" type="button">Back to workspace</button>
+      </div>
+      <p class="muted">Share your code or link through messaging, social media, or email.</p>
+      <div class="referral-share">
+        <label>Referral code <input id="myReferralCode" class="referral-code" type="text" readonly></label>
+        <button id="copyReferralCode" class="button" type="button">Copy code</button>
+      </div>
+      <div class="referral-share">
+        <label>Referral link <input id="myReferralLink" type="url" readonly></label>
+        <button id="copyReferralLink" class="button" type="button">Copy link</button>
+      </div>
+      <p id="referralFeedback" class="referral-feedback" role="status" hidden></p>
+      <form id="recordReferralForm" class="record-referral">
+        <label for="referrerCode">Referred by someone? Enter their code before your first subscription.</label>
+        <div class="record-referral-controls">
+          <input id="referrerCode" class="referral-code" type="text" minlength="6" maxlength="16"
+            pattern="[A-Za-z0-9]{6}|[A-Fa-f0-9]{16}" autocomplete="off" autocapitalize="characters"
+            spellcheck="false" aria-describedby="referralTerms referralRecordState" required>
+          <button id="recordReferralButton" class="button primary" type="submit">Record referral</button>
+        </div>
+        <p id="referralTerms" class="muted">The first valid referral is permanent. This does not grant membership or activate discounts.</p>
+        <p id="referralRecordState" class="referral-feedback" role="status" hidden></p>
+      </form>
+      <section class="referral-credit" aria-labelledby="referralCreditTitle">
+        <h2 id="referralCreditTitle">Your subscription credit</h2>
+        <dl class="referral-summary">
+          <div><dt>Pending</dt><dd id="referralPendingCredit"></dd></div>
+          <div><dt>Available</dt><dd id="referralBalance"></dd></div>
+          <div><dt>Used</dt><dd id="referralUsedCredit"></dd></div>
+        </dl>
+        <p class="muted">Earn US$1 for a qualifying one-time pack and US$4 for a qualifying monthly pack. Monthly credit becomes available after the seven-day refund period. You can apply available credit to a future Studio subscription.</p>
+      </section>
+    </section>
+  </div>
+</main><footer>Literature Review Studio · Local pilot · Publication identity and claim support are checked separately.</footer>
+<script src="/app.js" defer></script><script src="/ajr.js" defer></script></body></html>
