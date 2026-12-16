@@ -15,7 +15,7 @@ import {checkReferences} from './reference-checker.mjs';
 import {ajrAnswerPath,createAjr} from './ajr.mjs';
 import {recoverAbstract,retrieve,validateScope} from './evidence.mjs';
 import {advanceEvidence} from './evidence-workflow.mjs';
-import {inspectEvidenceUpload} from './evidence-upload.mjs';
+import {extractEvidenceDocument,inspectEvidenceUpload} from './evidence-upload.mjs';
 import {maxDocumentBytes} from './ajr-documents.mjs';
 import {createAjrSourceResolver} from './ajr-sources.ts';
 
@@ -714,11 +714,11 @@ const server=http.createServer(async(req,res)=>{try{
     const run=ownedEvidenceRun(url.searchParams.get('id'),user);
     if(!run)throw err(409,'WORKFLOW_EXPIRED','This screening session expired or the server restarted. Run a fresh search in this tab before uploading.');
     const record=run.result.outcomes.find(item=>String(item.candidateId)===url.searchParams.get('candidate'));
-    if(!record||(record.status!=='review'&&!record.fullText))throw err(409,'UPLOAD_NOT_ELIGIBLE','Choose a paper eligible for Manual screening.');
+    const action=url.searchParams.get('action');
+    if(!record||(action==='extract' ? record.status==='excluded' : record.status!=='review'&&!record.fullText))throw err(409,'UPLOAD_NOT_ELIGIBLE','Choose a paper eligible for Manual screening.');
     if(run.busy)throw err(409,'WORKFLOW_BUSY','Wait for the current step to finish.');
     run.busy=true;
     try{
-      const action=url.searchParams.get('action');
       if(action==='abstract'){
         if(record.status!=='review'||record.abstract||!record.doi)throw err(422,'ABSTRACT_NOT_ELIGIBLE','Choose a paper with a DOI and a missing abstract.');
         if((run.abstractAttempts??0)>=12)throw err(429,'ABSTRACT_LIMIT','This search has reached its abstract retrieval limit.');
@@ -732,16 +732,23 @@ const server=http.createServer(async(req,res)=>{try{
         send(res,200,{...run.result,recovery});
         return;
       }
-      if(action==='inspect'){
-        if(url.searchParams.get('authorised')!=='yes')throw err(422,'UPLOAD_PERMISSION','Confirm that you are authorised to use the document.');
+      if(action==='extract'||action==='inspect'){
+        if(action==='inspect'&&url.searchParams.get('authorised')!=='yes')throw err(422,'UPLOAD_PERMISSION','Confirm that you are authorised to use the document.');
         if((run.uploadAttempts??0)>=12)throw err(429,'UPLOAD_LIMIT','This search has reached its upload limit. Start a fresh search to continue.');
         run.uploadAttempts=(run.uploadAttempts??0)+1;
         let name;
         try{name=decodeURIComponent(req.headers['x-document-name']??'');}
         catch{throw err(422,'DOCUMENT_TYPE','Supply a valid document filename.');}
         if(name.length>240||!/\.(pdf|docx|md)$/i.test(name))throw err(422,'DOCUMENT_TYPE','Upload a PDF, Word DOCX or Markdown file.');
+        const bytes=await rawBody(req,maxDocumentBytes);
+        if(action==='extract'){
+          const {blocks,warnings}=await extractEvidenceDocument({name,bytes,signal:AbortSignal.timeout(50_000)});
+          if(ownedEvidenceRun(run.id,user)!==run)throw err(409,'WORKFLOW_EXPIRED','This screening session expired. Run a fresh search.');
+          send(res,200,{name,blocks,warnings:warnings??[]});
+          return;
+        }
         delete record.pendingEvidence;
-        const evidence=await inspectEvidenceUpload({record,scope:run.scope,name,bytes:await rawBody(req,maxDocumentBytes),
+        const evidence=await inspectEvidenceUpload({record,scope:run.scope,name,bytes,
           resolve:evidenceResolver.resolve,signal:AbortSignal.timeout(75_000),generate:async(instructions,data)=>{
             if(!writerConfigured())throw err(503,'WRITER_UNAVAILABLE','Configure the Studio writing provider before assessing full-text evidence.');
             try{return await writeDraft(instructions,json(data),1,{}, {structured:true,maxOutputTokens:4500});}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { inspectEvidenceUpload, markdownBlocks } from '../evidence-upload.mjs';
+import { extractEvidenceDocument, inspectEvidenceUpload, markdownBlocks } from '../evidence-upload.mjs';
 import { advanceEvidence } from '../evidence-workflow.mjs';
 
 const title = 'Multi-step forecasts after structural breaks';
@@ -60,4 +60,11 @@ test('gap comparison blends full-text and abstract passages with source locators
   assert.equal(run.groups[0].findings[0].locator, 'Results, lines 5–7');
   assert.equal(run.groups[0].findings[0].version, uploaded.version);
   assert.equal(run.groups[0].findings[1].evidenceLevel, 'abstract_supported');
+});
+
+test('extracts source text with locators without verification or a writing provider', async () => {
+  const extracted = await extractEvidenceDocument({ name: 'article.md', bytes });
+  assert.equal(extracted.blocks[1].locator, markdownBlocks(bytes)[1].locator);
+  assert.ok(extracted.blocks[1].text.includes(result));
+  await assert.rejects(extractEvidenceDocument({ name: 'binary.exe', bytes }), { code: 'DOCUMENT_TYPE' });
 });

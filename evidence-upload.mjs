@@ -29,9 +29,15 @@ export function markdownBlocks(bytes) {
   return blocks;
 }
 
-export async function inspectEvidenceUpload({ record, scope, name, bytes, resolve, generate, signal }) {
+export async function extractEvidenceDocument({ name, bytes, signal }) {
   if (!bytes.length || bytes.length > maxDocumentBytes) throw error(413, 'DOCUMENT_SIZE', 'Choose a non-empty document up to 25 MiB.');
-  const document = /\.md$/i.test(name) ? { blocks: markdownBlocks(bytes) } : await extractDocument({ name, bytes, signal });
+  if (!/\.md$/i.test(name)) return extractDocument({ name, bytes, signal });
+  if (bytes.length > 2 * 1024 * 1024) throw error(413, 'DOCUMENT_TEXT_SIZE', 'Choose a Markdown document up to 2 MiB.');
+  return { blocks: markdownBlocks(bytes) };
+}
+
+export async function inspectEvidenceUpload({ record, scope, name, bytes, resolve, generate, signal }) {
+  const document = await extractEvidenceDocument({ name, bytes, signal });
   const front = document.blocks.slice(0, 8).map(block => block.text).join('\n').slice(0, 16000);
   const words = ' ' + normal(front) + ' ';
   const title = normal(record.title), author = normal(record.author);

@@ -95,6 +95,19 @@ byId('edit').addEventListener('click', () => {
   form.elements.field.focus();
 });
 
+const extractedDocuments = new Map();
+
+function downloadSourceText(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function render(result) {
   const queries = byId('queries');
   const groups = byId('groups');
@@ -109,6 +122,14 @@ function render(result) {
     element('summary', 'View query', details);
     const parameters = [...new URL(query.url).searchParams].map(([key, value]) => `${key} = ${value}`);
     element('p', parameters.join(' · '), details).className = 'query';
+  }
+  const abstracts = result.outcomes.filter(item => item.abstract && item.status !== 'excluded');
+  if (abstracts.length) {
+    const download = element('button', 'Download available abstracts', groups);
+    download.type = 'button';
+    download.addEventListener('click', () => downloadSourceText('evidential-abstracts.txt',
+      abstracts.map(item => [item.title, item.doi && 'DOI: ' + item.doi, item.abstractLocator || item.index,
+        item.abstract].filter(Boolean).join('\n')).join('\n\n')));
   }
   for (const [key, title] of [['retained', 'Retained studies'], ['review', 'Manual screening'], ['excluded', 'Excluded records']]) {
     const items = result.outcomes.filter(item => item.status === key);
@@ -140,15 +161,15 @@ function render(result) {
         element('summary', item.abstractLocator || 'Read indexed abstract', details);
         element('p', item.abstract, details);
       }
-      if (result.workflow && (key === 'review' || item.fullText)) renderUpload(article, item, result.workflow);
+      if (result.workflow && key !== 'excluded') renderUpload(article, item, result.workflow, key === 'review' || Boolean(item.fullText));
     }
   }
   results.hidden = false;
 }
 
-function renderUpload(article, item, run) {
+function renderUpload(article, item, run, showScreening) {
   const panel = element('details', '', article);
-  element('summary', item.fullText ? 'Full-text screening evidence' : 'Upload full text', panel);
+  element('summary', item.fullText ? 'Full-text screening evidence' : 'Extract text from a copy', panel);
   const picker = element('label', 'Choose a PDF, Word DOCX or Markdown copy', panel);
   const file = element('input', '', picker);
   file.type = 'file';
@@ -161,12 +182,42 @@ function renderUpload(article, item, run) {
   submit.type = 'button';
   const message = element('p', '', panel);
   message.setAttribute('role', 'status');
+  consent.hidden = submit.hidden = !showScreening;
+  const extract = element('button', 'Extract and preview text', panel);
+  extract.type = 'button';
+  const preview = element('div', '', panel);
   const assessment = element('div', '', panel);
+  function showExtracted(document) {
+    preview.replaceChildren();
+    const details = element('details', '', preview);
+    details.open = true;
+    element('summary', 'Extracted text from ' + document.name, details);
+    for (const warning of document.warnings) element('p', warning, details);
+    const download = element('button', 'Download extracted text', details);
+    download.type = 'button';
+    download.addEventListener('click', () => downloadSourceText(
+      document.name.replace(/\.[^.]+$/, '') + '-extracted.txt',
+      [document.name, ...document.blocks.map(({ locator, text }) => '[' + locator + ']\n' + text)].join('\n\n')));
+    for (const { locator, text } of document.blocks) {
+      element('h4', locator, details);
+      const body = element('p', text, details);
+      body.className = 'extracted-text';
+    }
+  }
+  const previous = extractedDocuments.get(item.candidateId);
+  if (previous) showExtracted(previous);
+  extract.addEventListener('click', () => {
+    if (!file.files[0]) {
+      message.textContent = 'Choose a copy you are authorised to use.';
+      return;
+    }
+    void call('extract', file.files[0]);
+  });
   const call = async (action, document, revision) => {
     const controls = [...results.querySelectorAll('button, input'), ...byId('workflow-content').querySelectorAll('button, textarea'), search, byId('edit')];
     const enabled = controls.filter(control => !control.disabled);
     enabled.forEach(control => { control.disabled = true; });
-    message.textContent = action === 'inspect' ? 'Checking the document identity and evidence.' :
+    message.textContent = action === 'extract' ? 'Extracting text from the selected copy.' : action === 'inspect' ? 'Checking the document identity and evidence.' :
       action === 'abstract' ? 'Checking the registry and publisher for a public abstract.' : 'Updating the screening decision.';
     const query = new URLSearchParams({ id: run.id, candidate: item.candidateId, action, authorised: authorised.checked ? 'yes' : 'no' });
     try {
@@ -178,7 +229,11 @@ function renderUpload(article, item, run) {
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error?.message || payload.message || 'The screening request failed.');
-      if (action === 'inspect') {
+      if (action === 'extract') {
+        extractedDocuments.set(item.candidateId, payload);
+        showExtracted(payload);
+        message.textContent = 'Extraction complete.';
+      } else if (action === 'inspect') {
         message.textContent = payload.eligible ? 'Review the passages before confirming retention.' : (payload.reason || 'Some criteria still need evidence.');
         showAssessment(payload, true);
       } else if (action === 'abstract' && !payload.recovery.updated) {
@@ -232,6 +287,7 @@ function renderUpload(article, item, run) {
 }
 
 search.addEventListener('click', async () => {
+  extractedDocuments.clear();
   resetBlueprint();
   search.disabled = true;
   byId('edit').disabled = true;

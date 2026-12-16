@@ -38,3 +38,5 @@ article h4 { margin: 0; }
 summary { cursor: pointer; }
 footer { border-block: 1px solid var(--border) 0; padding-block: 1.5rem; }
 @media (max-width: 38rem) { .columns { grid-template-columns: 1fr; gap: 0; } dl { grid-template-columns: 1fr; } dd { margin-bottom: .5rem; } }
+
+.extracted-text { white-space: pre-wrap; overflow-wrap: anywhere; }
